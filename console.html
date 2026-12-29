@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>401 / 麦轮四驱控制台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192e37;--secondary:#586d73;--paper:#f2f4f0;--line:#dbe2de;--teal:#006b59;--tint:#d7f5e7;--alert:#b43529;--mono:Consolas,"Courier New",monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif}
+button,input{font:inherit}button{border:1px solid #c8d2cf;background:#fff;color:var(--ink);border-radius:12px;min-height:44px;padding:9px 17px;font-weight:600;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--teal);box-shadow:0 2px 5px #00261d16}
+button:disabled{cursor:not-allowed;color:#75858b;background:#f0f3f2;border-color:#e5ebe8}
+button:focus-visible,input:focus-visible{outline:3px solid #15846f;outline-offset:4px}
+button.accent:not(:disabled){background:var(--teal);border-color:var(--teal);color:#fff}
+button, .pad{user-select:none;-webkit-user-select:none}
+h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:.03em}h2{font-size:18px}small,.hint{font-size:13px;color:var(--secondary)}
+main{max-width:1024px;margin:auto;padding:26px 30px 32px}
+header,.row,.brand,.actions{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header,.actions{flex-wrap:wrap}
+.mark{color:#fff;background:var(--ink);padding:7px 10px;font:700 24px var(--mono);border-radius:10px;letter-spacing:-1px;transform:skew(-7deg)}
+.status{display:flex;align-items:center;gap:7px;padding:6px 11px;font-size:13px;border:1px solid #cbd5d0;border-radius:99px;font-weight:600}
+.status:before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%}
+[data-link=demo] .status{background:#fff2d6;color:#835212;border-color:#f0d7a1}
+[data-link=serial] .status{background:var(--tint);color:var(--teal);border-color:#aedbc9}
+.summary{margin:21px 0 16px;background:var(--ink);color:white;border-radius:19px;padding:23px 26px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.summary>div+div{border-left:1px solid #ffffff30;padding-left:25px}
+.summary span{font-size:13px;color:#b6cbce}.summary strong{display:block;margin-top:3px;font-size:27px;font-weight:600}.summary strong b{color:#9ceac9;font:600 32px var(--mono)}
+.summary #mode{color:#b6ead4}[data-mode=locked] .summary #mode{color:#ffe2ae}
+.grid{display:grid;grid-template-columns:1.08fr 1fr;gap:16px}
+.panel{background:white;border:1px solid var(--line);padding:24px;border-radius:19px;box-shadow:0 3px 7px #213c3504}
+.pad{margin:21px auto 19px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,345px);touch-action:none}
+.pad button,.center{display:grid;place-items:center;min-height:82px;border-radius:16px;padding:8px 5px;line-height:1.3;touch-action:none}
+.pad button{background:#f4f7f5;color:#32474d;gap:4px}
+.pad button:disabled{color:#839299;background:#f5f7f6}
+.pad button.active{color:white;background:var(--teal);border-color:var(--teal);box-shadow:0 3px 10px #006b5930}
+.pad b{font:600 24px var(--mono)}.pad span{font-size:13px}
+.center{background:var(--paper);color:var(--secondary);font-size:12px;text-align:center;line-height:1.5}
+.stop{display:flex;justify-content:center;gap:13px;align-items:center;width:100%;color:white;background:var(--alert);border:0;font-size:18px;min-height:55px}
+.stop:hover:not(:disabled){background:#90291e}
+kbd{border:1px solid #ffffff8c;padding:1px 9px;border-radius:6px;font:13px var(--mono)}
+.options{display:flex;flex-direction:column;gap:18px}
+.choice{display:grid;grid-template-columns:1fr;gap:10px}
+.slider{padding:16px 0 11px;border-block:1px solid var(--line)}
+output{font:bold 24px var(--mono);color:var(--teal)}
+input[type=range]{width:100%;margin:13px 0 0;accent-color:var(--teal);cursor:pointer}
+.frame{background:#f1f5f3;border-radius:12px;padding:11px 15px}
+code{display:block;font:600 20px/1.65 var(--mono);letter-spacing:.06em}
+#msg{line-height:1.65;color:#364f55;min-height:48px;font-size:14px}
+.footer{padding:14px 2px;color:var(--secondary);font-size:13px}
+@media(max-width:760px){
+main{padding:15px 14px}header{gap:13px}.actions{width:100%;gap:8px}.actions button{padding:7px 12px;flex:1}.status{margin-left:auto}
+.summary{gap:9px;padding:16px 13px;margin:14px 0}.summary>div+div{padding-left:12px}.summary span{font-size:12px}.summary strong{font-size:19px}.summary strong b{font-size:22px}
+.grid{grid-template-columns:1fr;gap:12px}.panel{padding:18px}.pad{gap:7px;margin:13px auto;width:min(100%,300px)}.pad button,.center{min-height:67px}
+.options{gap:12px}.choice button{padding-inline:6px}.stop{min-height:50px}.row{gap:5px}
+}
+</style>
+</head>
+<body data-link="none" data-mode="locked">
+<main>
+<header>
+ <div class="brand"><span class="mark">401</span><h1>麦轮四驱控制台</h1></div>
+ <div class="actions"><span id="status" class="status">未连接</span><button id="demo" class="accent">离线演练</button><button id="connect">选择串口</button></div>
+</header>
+<section class="summary" aria-label="本机目标，不是实测数据">
+ <div><span>本机控制模式</span><strong id="mode">已锁停</strong></div>
+ <div><span>当前指令</span><strong id="dir">停车</strong></div>
+ <div><span>目标 PWM</span><strong><b id="pwm">0</b> %</strong></div>
+</section>
+<div class="grid">
+ <section class="panel">
+  <div class="row"><h2>方向控制</h2><small>按住行驶，松开停车</small></div>
+  <div class="pad">
+   <button data-move="Q" disabled><b>Q ←</b><span>向左横移</span></button>
+   <button data-move="W" disabled><b>W ↑</b><span>前进</span></button>
+   <button data-move="E" disabled><b>→ E</b><span>向右横移</span></button>
+   <button data-move="A" disabled><b>A ↶</b><span>原地左转</span></button>
+   <div class="center">WASD 方向<br>Q / E 横移</div>
+   <button data-move="D" disabled><b>↷ D</b><span>原地右转</span></button>
+   <span></span><button data-move="S" disabled><b>S ↓</b><span>后退</span></button>
+  </div>
+  <button id="stop" class="stop">■ 停车并上锁 <kbd>空格</kbd></button>
+ </section>
+ <section class="panel options">
+  <div class="row"><h2>驾驶设置</h2><small>9600 · 8N1</small></div>
+  <div class="choice"><button id="arm" class="accent" disabled>解锁手动</button></div>
+  <p class="hint">四路 L9110S · 横移需俯视滚子轴线呈 X 型，轮序和电机方向均正确。方向键同 WASD，左右键原地转向。离开页面会锁停，不自动续跑。若车端已锁停，先按空格再解锁。</p>
+  <div class="slider">
+   <div class="row"><label for="speed">目标占空比</label><output for="speed" id="value">35%</output></div>
+   <input id="speed" type="range" min="10" max="70" step="5" value="35">
+   <div class="row"><small>10%</small><small>最高 70%</small></div>
+  </div>
+  <div class="frame">
+   <div class="row"><small id="frameTitle">最近指令帧</small><small id="counter">0 帧</small></div>
+   <code id="hex">-- -- -- -- --</code>
+  </div>
+  <p id="msg" role="status">先用离线演练熟悉操作。实车接入前，请架空车轮，确认固件、无线串口及停车保护均已就绪。</p>
+ </section>
+</div>
+<p class="footer">仅显示电脑端目标，不代表小车实际动作。请选择塔克主机的虚拟串口，不要选板载 CH340。无线失联时，停车依赖车端的超时保护；紧急情况请切断电机电源。</p>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const buttons = [...document.querySelectorAll('[data-move]')];
+const names = {W:'前进',S:'后退',A:'原地左转',D:'原地右转',Q:'向左横移',E:'向右横移',N:'中立',X:'停车'};
+const keys = {KeyW:'W',KeyS:'S',KeyA:'A',KeyD:'D',KeyQ:'Q',KeyE:'E',ArrowUp:'W',ArrowDown:'S',ArrowLeft:'A',ArrowRight:'D'};
+let link='none', mode='locked', direction='N', owner=null;
+let port=null, writer=null, activeJob=null, pending=null, closing=false;
+let seq=0, count=0, lastTick=0, lastWall=0;
+const message = text => { $('msg').textContent=text; };
+function command(){return mode==='locked'?'X':direction;}
+function speed(cmd){
+  const selected=Number($('speed').value);
+  return 'WSADQE'.includes(cmd)?Math.min(70,selected):0;
+}
+function render(){
+  const locked=mode==='locked', manual=mode==='manual', cmd=command();
+  document.body.dataset.link=link; document.body.dataset.mode=mode;
+  $('status').textContent=closing?'正在断开':({none:'未连接',demo:'离线演练',serial:'串口已打开',opening:'正在连接'})[link];
+  $('connect').disabled=closing||link==='demo'||link==='opening';
+  $('connect').textContent=link==='serial'?'断开串口':'选择串口';
+  $('demo').disabled=closing||link==='serial'||link==='opening';
+  $('demo').textContent=link==='demo'?'结束演练':'离线演练';
+  $('mode').textContent=locked?'已锁停':'手动';
+  $('dir').textContent=names[cmd]; $('pwm').textContent=speed(cmd);
+  $('value').textContent=$('speed').value+'%';
+  $('frameTitle').textContent=link==='demo'?'演练帧 · 不发送':'最近写出帧';
+  $('arm').disabled=!locked||!['demo','serial'].includes(link)||closing;
+  for(const b of buttons){
+    b.disabled=!manual||closing;
+    b.classList.toggle('active',manual&&direction===b.dataset.move);
+  }
+}
+function frame(n,cmd,duty){
+  const a=Uint8Array.of(0xA5,n,cmd.charCodeAt(0),duty,0);
+  let crc=0;
+  for(let i=0;i<4;i++){
+    crc^=a[i];
+    for(let j=0;j<8;j++) crc=((crc<<1)^((crc&128)?7:0))&255;
+  }
+  a[4]=crc; return a;
+}
+function showFrame(a){
+  $('hex').textContent=Array.from(a,v=>v.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+  $('counter').textContent=(++count)+' 帧';
+}
+function setLocked(){
+  mode='locked'; owner=null; direction='N'; pending=null; render();
+}
+function clearFrames(){
+  seq=count=0; $('hex').textContent='-- -- -- -- --'; $('counter').textContent='0 帧';
+}
+function releasePort(w,p){
+  try{if(w) w.releaseLock();}catch{}
+  if(p) try{p.close().catch(()=>{});}catch{}
+}
+function lost(){
+  const w=writer,p=port;
+  writer=port=activeJob=null; closing=false; link='none'; setLocked(); clearFrames();
+  releasePort(w,p);
+  message('串口已中断，本机已锁停。无法确认车端状态，请检查电机电源，重新连接后须手动解锁。');
+}
+// Only one outstanding write. Never queue motion. The sole pending slot is X or N.
+function send(cmd){
+  if(link!=='demo'&&link!=='serial') return false;
+  if(closing&&cmd!=='X') return false;
+  if(activeJob){
+    if(cmd==='X'||(cmd==='N'&&pending!=='X')) pending=cmd;
+    return false;
+  }
+  const a=frame(seq,cmd,speed(cmd)); seq=(seq+1)&255;
+  if(link==='demo'){showFrame(a);return true;}
+  const w=writer;
+  const job={}; activeJob=job;
+  job.done=(async()=>{
+    try{
+      await w.write(a);
+      if(writer!==w||job!==activeJob)return;
+      showFrame(a); activeJob=null;
+      const stop=pending; pending=null;
+      if(stop) send(stop);
+    }catch{if(writer===w) lost();}
+  })();
+  return writer===w;
+}
+function lock(reason){
+  setLocked(); send('X'); message(reason);
+}
+function guard(){
+  if(closing||!(link==='serial'||link==='demo'))return false;
+  if(document.hidden||!document.hasFocus()){
+    if(mode!=='locked')lock('页面已离开，控制已锁停。');return false;
+  }
+  if(mode!=='locked'&&(performance.now()-lastTick>200||Date.now()-lastWall>200)){
+    lock('发送调度已超时，已锁停。请检查浏览器和串口后重新解锁。');return false;
+  }
+  return true;
+}
+function arm(){
+  if(mode!=='locked'||!guard())return;
+  if(activeJob){message('串口仍在写入，暂不能解锁。');return;}
+  if(!send('M'))return;
+  lastTick=performance.now(); lastWall=Date.now(); mode='manual'; render();
+  message('已请求手动模式。按住方向键行驶，松开即发中立指令。');
+}
+function press(cmd,id){
+  if(mode!=='manual'||owner!==null||!guard())return;
+  owner=id; direction=cmd; render(); send(cmd);
+}
+function release(id){
+  if(owner!==id||mode!=='manual'||!guard())return;
+  owner=null; direction='N'; render(); send('N');
+}
+function heartbeat(){
+  if(mode==='locked'||!guard())return;
+  const now=performance.now(),wall=Date.now();
+  if(activeJob) return; // do not refresh the watchdog when the stream is blocked
+  lastTick=now; lastWall=wall; send(command());
+}
+setInterval(heartbeat,50);
+$('speed').addEventListener('input',render);
+$('arm').onclick=arm;
+$('stop').onclick=()=>lock('本机已锁停；需要重新解锁才能行驶。');
+$('demo').onclick=()=>{
+  if(link==='demo'){
+    link='none';setLocked();clearFrames();message('已结束演练。没有向任何串口发送数据。');
+  }else if(link==='none'){
+    link='demo';clearFrames();lock('离线演练：只在本页生成指令帧，不会打开串口。点击“解锁手动”体验操作。');
+  }
+};
+async function disconnect(){
+  if(closing||link!=='serial')return;
+  closing=true;lock('正在发送锁停指令并关闭串口。');
+  const w=writer,p=port;
+  const drain=async()=>{while(activeJob&&writer===w)await activeJob.done;};
+  await Promise.race([drain(),new Promise(resolve=>setTimeout(resolve,350))]);
+  if(writer!==w)return;
+  const blocked=!!activeJob;
+  if(blocked)try{w.abort().catch(()=>{});}catch{}
+  link='none';writer=port=activeJob=null;closing=false;setLocked();clearFrames();
+  releasePort(w,p);
+  message(blocked?'串口阻塞，锁停帧未确认写出。请立即检查车辆和电机电源。':'串口已断开。再次连接后仍需手动解锁。');
+}
+$('connect').onclick=async()=>{
+  if(link==='serial'){await disconnect();return;}
+  if(link!=='none')return;
+  if(!navigator.serial){message('请用桌面版 Edge 或 Chrome 打开本页，并允许串口访问。当前环境不支持 Web Serial。');return;}
+  link='opening';render();let p;
+  try{
+    p=await navigator.serial.requestPort();
+    await p.open({baudRate:9600,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
+    writer=p.writable.getWriter();port=p;
+    link='serial';clearFrames();lock('已打开串口并请求锁停。未验证无线链路或车端响应，请确认接线后再解锁。');
+  }catch(e){
+    if(p) releasePort(null,p);
+    link='none';writer=port=null;setLocked();
+    message(e.name==='NotFoundError'?'已取消选择串口。':'串口未打开，请检查设备是否被占用：'+e.message);
+  }
+};
+if(navigator.serial)navigator.serial.addEventListener('disconnect',e=>{
+  if(port&&(e.target===port||e.port===port))lost();
+});
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)$('stop').click();return;}
+  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!(e.code in keys))return;
+  if(e.target===$('speed')&&e.code.startsWith('Arrow'))return;
+  e.preventDefault(); if(!e.repeat)press(keys[e.code],'k'+e.code);
+});
+window.addEventListener('keyup',e=>release('k'+e.code));
+for(const b of buttons){
+  b.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.isPrimary||owner!==null)return;
+    e.preventDefault();b.setPointerCapture(e.pointerId);press(b.dataset.move,'p'+e.pointerId);
+  });
+  b.addEventListener('pointermove',e=>{
+    if(owner!=='p'+e.pointerId)return;
+    const r=b.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom||!e.buttons)release(owner);
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,e=>release('p'+e.pointerId));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function away(){if(mode!=='locked')lock('页面已失去焦点，已锁停。返回后请重新解锁。');}
+window.addEventListener('blur',away);
+window.addEventListener('pagehide',away);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away();});
+render();
+</script>
+</body>
+</html>

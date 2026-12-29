@@ -1,0 +1,23 @@
+# Local builds, captures and device logs are not source files.
+/Objects/
+/Listings/
+/build/
+/desktop/checks/
+/evidence/
+/dist/
+/.vs/
+*.uvopt*
+*.uvgui*
+*.uvproj.bak
+*.obj
+*.pdb
+*.exe
+*.zip
+*.csv
+*.log
+*.jpg
+*.jpeg
+.env
+.env.*
+Thumbs.db
+Desktop.ini

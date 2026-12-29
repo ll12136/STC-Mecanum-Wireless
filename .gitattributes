@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.hex -text
+*.uvproj -text
+*.png binary
+*.ico binary
+*.exe binary
+*.zip binary
