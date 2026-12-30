@@ -1,0 +1,46 @@
+name: 遥控台问题或文档反馈
+description: 不用接车也可以反馈离线演练、浏览器显示或文档问题。
+title: "[遥控台] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是公开页面。请勿粘贴账号、设备序列号、位置、密钥或完整串口日志。
+        无需给电机上电或重新制造故障。如果出现意外动作，请先确保设备已安全断电，只描述已有观察。
+  - type: dropdown
+    id: scenario
+    attributes:
+      label: 问题出现在哪里？
+      options:
+        - 网页 · 离线演练
+        - 网页 · 串口连接
+        - 旧版 Windows 控制台
+        - 文档或接线图
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 使用环境或文档位置
+      placeholder: 例如 Windows 11、Edge 版本、在线版；或文档文件名和章节
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 出现问题前做了什么？
+      description: 文档问题可直接写出不清楚的原句。
+      placeholder: 例如「离线演练 → 解锁手动 → 按住 W → 松开 → 空格」
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期和实际结果
+      description: 请区分网页显示与实车观察，未接车时只填网页显示。
+      placeholder: |
+        预期：
+        实际：
+    validations:
+      required: true
